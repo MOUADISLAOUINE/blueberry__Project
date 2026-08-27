@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Environnements virtuels
+venv/
+.venv/
+env/
+
+# Variables d'environnement / secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# Mac
+.DS_Store
+
+# Node / React
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Fichiers générés
+backend/static/outputs/*
+!backend/static/outputs/.gitkeep
+
+# Logs
+*.log
+
+# Bases de données locales
+*.db
+*.sqlite
+*.sqlite3
+
+# Modèles ML
+*.pt
+*.onnx
+
+# Uploads temporaires
+uploads/
+temp/
+tmp/

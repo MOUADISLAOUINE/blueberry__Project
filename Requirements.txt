@@ -1,0 +1,11 @@
+##----Requirement---- 
+ultralytics
+opencv-python
+numpy
+streamlit
+sqlalchemy
+pymysql
+plotly
+fastapi 
+uvicorn 
+python-multipart
