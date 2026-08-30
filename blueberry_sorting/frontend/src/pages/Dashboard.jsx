@@ -10,9 +10,9 @@ import {
 import { getDashboardStats } from "../api";
 
 const STATUS_COLORS = {
-  "Accepté": "#00C800",
-  "Rejeté": "#FF0000",
-  "Détection incomplète": "#FFA500",
+  "Accepté": "#2F9E44",
+  "Rejeté": "#E03131",
+  "Détection incomplète": "#F08C00",
 };
 
 export default function Dashboard() {
@@ -30,12 +30,11 @@ export default function Dashboard() {
   }, []);
 
   if (loading) return <p>Chargement...</p>;
-  if (error) return <p style={{ color: "red" }}>{error}</p>;
+  if (error) return <p style={{ color: "var(--rejected)" }}>{error}</p>;
   if (records.length === 0) {
     return <p>Aucune analyse enregistrée pour l'instant. Va sur la page Analyse pour commencer.</p>;
   }
 
-  // --- Filtrage par date (appliqué avant tous les calculs) ---
   const filteredRecords = records.filter((r) => {
     const recordDate = r.created_at.split("T")[0];
     if (startDate && recordDate < startDate) return false;
@@ -43,7 +42,6 @@ export default function Dashboard() {
     return true;
   });
 
-  // --- Calculs des statistiques (à partir des données filtrées) ---
   const totalFruits = filteredRecords.length;
   const sessionIds = new Set(filteredRecords.map((r) => r.session_id));
   const totalSessions = sessionIds.size;
@@ -58,7 +56,6 @@ export default function Dashboard() {
     { name: "Détection incomplète", value: incomplete },
   ].filter((d) => d.value > 0);
 
-  // Causes de rejet (les raisons sont stockées séparées par " | ")
   const reasonsCount = {};
   filteredRecords
     .filter((r) => r.status === "Rejeté" && r.reasons)
@@ -69,7 +66,6 @@ export default function Dashboard() {
     });
   const reasonsData = Object.entries(reasonsCount).map(([reason, count]) => ({ reason, count }));
 
-  // Tendance par jour
   const dailyMap = {};
   filteredRecords.forEach((r) => {
     const date = r.created_at.split("T")[0];
@@ -82,60 +78,43 @@ export default function Dashboard() {
     .sort((a, b) => a.date.localeCompare(b.date));
 
   return (
-    <div style={{ maxWidth: "1100px", margin: "0 auto" }}>
-      <h1>📊 Dashboard de suivi</h1>
+    <div>
+      <h1>Dashboard de suivi</h1>
+      <p style={{ color: "var(--text-muted)", marginTop: 0, marginBottom: "1.5rem" }}>
+        Vue d'ensemble des sessions de tri et des tendances de qualité.
+      </p>
 
-      <a
-        href="http://localhost:8000/api/export-csv"
-        style={{
-          display: "inline-block",
-          padding: "0.5rem 1rem",
-          backgroundColor: "#2e7d32",
-          color: "white",
-          textDecoration: "none",
-          borderRadius: "6px",
-          marginBottom: "1rem",
-        }}
-      >
-        ⬇️ Exporter en CSV
-      </a>
-
-      <div style={{ display: "flex", gap: "1rem", alignItems: "center", marginBottom: "1.5rem" }}>
-        <label>
-          Du :{" "}
-          <input
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-          />
+      <div style={{ display: "flex", gap: "1rem", alignItems: "center", marginBottom: "1.5rem", flexWrap: "wrap" }}>
+        <a href="http://localhost:8000/api/export-csv" className="btn btn-primary" style={{ textDecoration: "none" }}>
+          ⬇ Exporter en CSV
+        </a>
+        <label style={{ fontSize: "0.9rem", color: "var(--text-muted)" }}>
+          Du{" "}
+          <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
         </label>
-        <label>
-          Au :{" "}
-          <input
-            type="date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-          />
+        <label style={{ fontSize: "0.9rem", color: "var(--text-muted)" }}>
+          Au{" "}
+          <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />
         </label>
         {(startDate || endDate) && (
-          <button onClick={() => { setStartDate(""); setEndDate(""); }}>
+          <button className="btn btn-secondary" onClick={() => { setStartDate(""); setEndDate(""); }}>
             Réinitialiser
           </button>
         )}
       </div>
 
-      <div style={{ display: "flex", gap: "2rem", margin: "1.5rem 0" }}>
+      <div style={{ display: "flex", gap: "1rem", marginBottom: "1.5rem", flexWrap: "wrap" }}>
         <Metric label="Sessions analysées" value={totalSessions} />
         <Metric label="Fruits analysés" value={totalFruits} />
         <Metric label="Taux d'acceptation" value={`${acceptanceRate}%`} />
         <Metric label="Détection incomplète" value={incomplete} />
       </div>
 
-      <div style={{ display: "flex", gap: "3rem", flexWrap: "wrap" }}>
-        <div>
+      <div style={{ display: "flex", gap: "1.5rem", flexWrap: "wrap", marginBottom: "1.5rem" }}>
+        <div className="card">
           <h3>Répartition des statuts</h3>
-          <PieChart width={350} height={300}>
-            <Pie data={statusData} dataKey="value" nameKey="name" outerRadius={100} label>
+          <PieChart width={340} height={280}>
+            <Pie data={statusData} dataKey="value" nameKey="name" outerRadius={95} label>
               {statusData.map((entry) => (
                 <Cell key={entry.name} fill={STATUS_COLORS[entry.name]} />
               ))}
@@ -145,45 +124,49 @@ export default function Dashboard() {
           </PieChart>
         </div>
 
-        <div>
+        <div className="card">
           <h3>Causes de rejet</h3>
           {reasonsData.length > 0 ? (
-            <BarChart width={400} height={300} data={reasonsData} layout="vertical">
-              <CartesianGrid strokeDasharray="3 3" />
+            <BarChart width={380} height={280} data={reasonsData} layout="vertical">
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
               <XAxis type="number" />
               <YAxis type="category" dataKey="reason" width={150} />
               <Tooltip />
-              <Bar dataKey="count" fill="#FF6B6B" />
+              <Bar dataKey="count" fill="var(--bloom)" radius={[0, 4, 4, 0]} />
             </BarChart>
           ) : (
-            <p>Aucun fruit rejeté pour l'instant.</p>
+            <p style={{ color: "var(--text-muted)" }}>Aucun fruit rejeté pour l'instant.</p>
           )}
         </div>
       </div>
 
-      <h3 style={{ marginTop: "2rem" }}>Taux d'acceptation par jour</h3>
-      {dailyData.length > 1 ? (
-        <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={dailyData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="date" />
-            <YAxis unit="%" />
-            <Tooltip />
-            <Line type="monotone" dataKey="acceptance_rate" stroke="#2e7d32" />
-          </LineChart>
-        </ResponsiveContainer>
-      ) : (
-        <p>Pas assez de données pour afficher une tendance (au moins 2 jours différents nécessaires).</p>
-      )}
+      <div className="card">
+        <h3>Taux d'acceptation par jour</h3>
+        {dailyData.length > 1 ? (
+          <ResponsiveContainer width="100%" height={280}>
+            <LineChart data={dailyData}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+              <XAxis dataKey="date" />
+              <YAxis unit="%" />
+              <Tooltip />
+              <Line type="monotone" dataKey="acceptance_rate" stroke="var(--bloom)" strokeWidth={2} dot={{ fill: "var(--bloom)" }} />
+            </LineChart>
+          </ResponsiveContainer>
+        ) : (
+          <p style={{ color: "var(--text-muted)" }}>
+            Pas assez de données pour afficher une tendance (au moins 2 jours différents nécessaires).
+          </p>
+        )}
+      </div>
     </div>
   );
 }
 
 function Metric({ label, value }) {
   return (
-    <div style={{ border: "1px solid #ddd", borderRadius: "8px", padding: "1rem", minWidth: "150px" }}>
-      <div style={{ fontSize: "0.85rem", color: "#666" }}>{label}</div>
-      <div style={{ fontSize: "1.5rem", fontWeight: "bold" }}>{value}</div>
+    <div className="stat-card">
+      <div className="stat-label">{label}</div>
+      <div className="stat-value">{value}</div>
     </div>
   );
 }

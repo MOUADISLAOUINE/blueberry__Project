@@ -11,7 +11,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from backend.routers import analyze, dashboard
+from backend.routers import analyze, dashboard, settings
 
 app = FastAPI(title="Blueberry Sorting API")
 
@@ -31,6 +31,7 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 app.include_router(analyze.router, prefix="/api", tags=["analyze"])
 app.include_router(dashboard.router, prefix="/api", tags=["dashboard"])
+app.include_router(settings.router, prefix="/api", tags=["settings"])
 
 
 @app.get("/api/health")

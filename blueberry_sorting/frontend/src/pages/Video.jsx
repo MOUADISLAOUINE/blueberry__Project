@@ -3,30 +3,25 @@
 
 import { useState, useEffect, useRef } from "react";
 import { analyzeVideo, getTaskStatus, getDashboardStats, getStaticUrl } from "../api";
+import FileDropzone from "../components/FileDropzone";
 
-const STATUS_COLORS = {
-  "Accepté": "#00C800",
-  "Rejeté": "#FF0000",
-  "Détection incomplète": "#FFA500",
-};
-
-const STATUS_ICONS = {
-  "Accepté": "✅",
-  "Rejeté": "❌",
-  "Détection incomplète": "⚠️",
+const STATUS_CLASS = {
+  "Accepté": "status-accepte",
+  "Rejeté": "status-rejete",
+  "Détection incomplète": "status-incomplet",
 };
 
 export default function Video() {
   const [file, setFile] = useState(null);
   const [taskId, setTaskId] = useState(null);
-  const [taskStatus, setTaskStatus] = useState(null); // "pending" | "processing" | "done" | "error"
+  const [taskStatus, setTaskStatus] = useState(null);
   const [fruits, setFruits] = useState(null);
   const [videoUrl, setVideoUrl] = useState(null);
   const [error, setError] = useState(null);
   const pollingRef = useRef(null);
 
-  const handleFileChange = (e) => {
-    setFile(e.target.files[0]);
+  const handleFileSelect = (selectedFile) => {
+    setFile(selectedFile);
     setTaskId(null);
     setTaskStatus(null);
     setFruits(null);
@@ -45,7 +40,6 @@ export default function Video() {
     }
   };
 
-  // Vérifie l'avancement de la tâche toutes les 3 secondes tant qu'elle n'est pas terminée
   useEffect(() => {
     if (!taskId || taskStatus === "done" || taskStatus === "error") {
       return;
@@ -59,7 +53,6 @@ export default function Video() {
         if (task.status === "done") {
           clearInterval(pollingRef.current);
           setVideoUrl(task.video_url);
-          // Récupère le détail des fruits de la session créée par la tâche
           const stats = await getDashboardStats();
           const sessionFruits = stats.records.filter(
             (r) => r.session_id === task.result_session_id
@@ -86,58 +79,74 @@ export default function Video() {
       }
     : null;
 
+  const isProcessing = taskStatus && taskStatus !== "done" && taskStatus !== "error";
+
   return (
-    <div style={{ maxWidth: "900px", margin: "0 auto" }}>
-      <h1>🎥 Analyse d'une vidéo</h1>
+    <div>
+      <h1>Analyse d'une vidéo</h1>
+      <p style={{ color: "var(--text-muted)", marginTop: 0, marginBottom: "1.5rem" }}>
+        Upload une vidéo pour suivre chaque fruit avec un ID stable.
+      </p>
 
-      <input type="file" accept="video/*" onChange={handleFileChange} />
-      <button
-        onClick={handleAnalyze}
-        disabled={!file || (taskStatus && taskStatus !== "done" && taskStatus !== "error")}
-        style={{ marginLeft: "1rem", padding: "0.5rem 1rem" }}
-      >
-        Analyser
-      </button>
+      <div className="card" style={{ marginBottom: "1.5rem" }}>
+        <FileDropzone
+          accept="video/*"
+          file={file}
+          onFileSelect={handleFileSelect}
+          icon="🎥"
+          hint="MP4, MOV ou AVI — ou clique pour parcourir"
+        />
+        <button
+          className="btn btn-primary"
+          onClick={handleAnalyze}
+          disabled={!file || isProcessing}
+          style={{ marginTop: "1rem" }}
+        >
+          Analyser
+        </button>
+      </div>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {error && <p style={{ color: "var(--rejected)" }}>{error}</p>}
 
-      {taskStatus && taskStatus !== "done" && taskStatus !== "error" && (
-        <p style={{ marginTop: "1rem" }}>
+      {isProcessing && (
+        <p style={{ color: "var(--text-muted)" }}>
           ⏳ Traitement en cours (statut : {taskStatus})... Cette page se met à jour automatiquement.
         </p>
       )}
 
       {taskStatus === "done" && fruits && (
-        <div style={{ marginTop: "2rem" }}>
+        <div>
           <h2>Résultat — {fruits.length} fruit(s) unique(s) suivi(s)</h2>
 
           {videoUrl && (
             <video
               src={getStaticUrl(videoUrl)}
               controls
-              style={{ maxWidth: "100%", borderRadius: "8px", marginBottom: "1.5rem" }}
+              style={{ maxWidth: "100%", borderRadius: "var(--radius)", marginBottom: "1.5rem", boxShadow: "var(--shadow)" }}
             />
           )}
 
-          <div style={{ display: "flex", gap: "2rem", marginBottom: "1.5rem" }}>
-            <div>✅ Acceptés : <strong>{summary.accepted}</strong></div>
-            <div>❌ Rejetés : <strong>{summary.rejected}</strong></div>
-            <div>⚠️ Incomplet : <strong>{summary.incomplete}</strong></div>
+          <div style={{ display: "flex", gap: "1rem", marginBottom: "1.5rem", flexWrap: "wrap" }}>
+            <div className="stat-card">
+              <div className="stat-label">Acceptés</div>
+              <div className="stat-value" style={{ color: "var(--accepted)" }}>{summary.accepted}</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-label">Rejetés</div>
+              <div className="stat-value" style={{ color: "var(--rejected)" }}>{summary.rejected}</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-label">Détection incomplète</div>
+              <div className="stat-value" style={{ color: "var(--incomplete)" }}>{summary.incomplete}</div>
+            </div>
           </div>
 
           <h3>Détail par fruit</h3>
           {fruits.map((fruit) => (
-            <details
-              key={fruit.fruit_index}
-              style={{
-                border: `2px solid ${STATUS_COLORS[fruit.status]}`,
-                borderRadius: "8px",
-                padding: "0.75rem",
-                marginBottom: "0.5rem",
-              }}
-            >
-              <summary style={{ cursor: "pointer", fontWeight: "bold" }}>
-                {STATUS_ICONS[fruit.status]} Fruit (ID {fruit.fruit_index}) — {fruit.status}
+            <details key={fruit.fruit_index} className="fruit-detail" data-status={fruit.status}>
+              <summary>
+                Fruit (ID {fruit.fruit_index}){" "}
+                <span className={`status-badge ${STATUS_CLASS[fruit.status]}`}>{fruit.status}</span>
               </summary>
               <p>Maturité : {fruit.maturity_class}</p>
               <p>Statut défaut : {String(fruit.has_defect)}</p>

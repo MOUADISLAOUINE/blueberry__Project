@@ -10,7 +10,7 @@ from src.inference.detection import load_detection_model, run_detection
 from src.fusion.fusion import match_fruits_with_defects
 
 # --- À adapter selon tes fichiers ---
-SEG_MODEL_PATH = "../models/model_2_maturite/weights/best.pt"
+SEG_MODEL_PATH = "../models/model_3_maturite/weights/best.pt"
 DET_MODEL_PATH = "../models/model_1_D&S/weights/best.pt"
 TEST_IMAGE = "../data/test/M5.webp"  # remplace par le nom réel
 

@@ -55,3 +55,23 @@ export async function getDashboardStats() {
   }
   return response.json();
 }
+
+export async function getSettings() {
+  const response = await fetch(`${API_BASE_URL}/settings`);
+  if (!response.ok) {
+    throw new Error("Impossible de récupérer les réglages");
+  }
+  return response.json();
+}
+
+export async function updateSettings(settings) {
+  const response = await fetch(`${API_BASE_URL}/settings`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(settings),
+  });
+  if (!response.ok) {
+    throw new Error("Échec de la mise à jour des réglages");
+  }
+  return response.json();
+}

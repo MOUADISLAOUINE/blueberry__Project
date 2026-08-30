@@ -13,7 +13,8 @@ from src.decision.decision_engine import decide_fruit_status
 
 
 def process_video(video_path, seg_model, det_model, output_video_path,
-                   defect_class_name="defect", iou_threshold=0.5, conf=0.4):
+                   defect_class_name="defect", iou_threshold=0.5, conf=0.4,
+                   acceptable_maturity=None, min_caliber_mm=None, max_caliber_mm=None):
     """
     Traite une vidéo entière : suit chaque fruit avec un ID stable,
     associe son statut défaut à chaque frame, et calcule une décision
@@ -88,10 +89,22 @@ def process_video(video_path, seg_model, det_model, output_video_path,
 
             # Annotation provisoire sur la frame (ID uniquement, mis à jour à la volée)
             x1, y1, x2, y2 = fruit_box.astype(int)
-            cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 200, 0), 2)
+            margin = 6
+            x1, y1 = max(0, x1 - margin), max(0, y1 - margin)
+            x2, y2 = x2 + margin, y2 + margin
+
+            cv2.rectangle(frame, (x1, y1), (x2, y2), (47, 158, 68), 4)
+            label = f"ID {track_id}"
+            (text_width, text_height), _ = cv2.getTextSize(
+                label, cv2.FONT_HERSHEY_SIMPLEX, 0.7, 2
+            )
+            label_y_top = max(0, y1 - text_height - 16)
+            cv2.rectangle(
+                frame, (x1, label_y_top), (x1 + text_width + 16, y1), (47, 158, 68), -1
+            )
             cv2.putText(
-                frame, f"ID {track_id}", (x1, y1 - 8),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.5, (255, 255, 255), 2,
+                frame, label, (x1 + 8, y1 - 8),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.7, (255, 255, 255), 2,
             )
 
         writer.write(frame)
@@ -114,6 +127,9 @@ def process_video(video_path, seg_model, det_model, output_video_path,
             maturity_class=maturity_class,
             caliber_mm=None,
             has_defect=has_defect,
+            acceptable_maturity=acceptable_maturity,
+            min_caliber_mm=min_caliber_mm,
+            max_caliber_mm=max_caliber_mm,
         )
 
         final_results.append({

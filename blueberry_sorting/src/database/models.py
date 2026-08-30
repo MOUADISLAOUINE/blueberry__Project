@@ -51,3 +51,14 @@ class Task(Base):
     error_message = Column(String(500), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+
+class Settings(Base):
+    __tablename__ = "settings"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    # Une seule ligne existe en pratique (id=1) -- stocke les critères de décision actuels
+    acceptable_maturity = Column(String(200), default="Mature")  # classes séparées par ","
+    min_caliber_mm = Column(Float, default=10.0)
+    max_caliber_mm = Column(Float, default=18.0)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)

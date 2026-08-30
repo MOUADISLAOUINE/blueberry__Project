@@ -14,7 +14,7 @@ from src.utils.visualization import draw_annotated_image
 from src.database.db import save_analysis_results
 
 # --- À adapter selon tes fichiers ---
-SEG_MODEL_PATH = "../models/model_2_maturite/weights/best.pt"
+SEG_MODEL_PATH = "../models/model_3_maturite/weights/best.pt"
 DET_MODEL_PATH = "../models/model_1_D&S/weights/best.pt"
 TEST_IMAGE = "../data/test/M5.webp" 
 OUTPUT_IMAGE = "data/test/output_decision.jpg"

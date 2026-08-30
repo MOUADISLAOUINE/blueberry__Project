@@ -16,7 +16,7 @@ if PROJECT_ROOT not in sys.path:
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
-from src.database.models import Base, Session, Fruit, Task
+from src.database.models import Base, Session, Fruit, Task, Settings
 
 # --- À adapter avec tes identifiants MySQL ---
 DB_USER = "root"
@@ -150,6 +150,49 @@ def get_task(task_id):
             "result_session_id": task.result_session_id,
             "error_message": task.error_message,
         }
+    finally:
+        db.close()
+
+
+def get_settings():
+    """
+    Récupère les réglages actuels (crée une ligne par défaut si aucune n'existe).
+    Retourne un dict : {acceptable_maturity: [...], min_caliber_mm, max_caliber_mm}
+    """
+    db = SessionLocal()
+    try:
+        settings = db.query(Settings).first()
+        if settings is None:
+            settings = Settings()  # utilise les valeurs par défaut du modèle
+            db.add(settings)
+            db.commit()
+            db.refresh(settings)
+
+        return {
+            "acceptable_maturity": settings.acceptable_maturity.split(","),
+            "min_caliber_mm": settings.min_caliber_mm,
+            "max_caliber_mm": settings.max_caliber_mm,
+        }
+    finally:
+        db.close()
+
+
+def update_settings(acceptable_maturity, min_caliber_mm, max_caliber_mm):
+    """
+    Met à jour les réglages (crée la ligne si elle n'existe pas encore).
+    acceptable_maturity : liste de classes, ex. ["Mature"]
+    """
+    db = SessionLocal()
+    try:
+        settings = db.query(Settings).first()
+        if settings is None:
+            settings = Settings()
+            db.add(settings)
+
+        settings.acceptable_maturity = ",".join(acceptable_maturity)
+        settings.min_caliber_mm = min_caliber_mm
+        settings.max_caliber_mm = max_caliber_mm
+        db.commit()
     finally:
         db.close()
 

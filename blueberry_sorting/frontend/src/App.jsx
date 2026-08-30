@@ -1,24 +1,26 @@
-// Composant racine : gère le routing entre les pages.
+// Composant racine : gère le routing et le layout général (sidebar + contenu).
 // À placer dans frontend/src/App.jsx (remplace le contenu existant)
 
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Navbar from "./components/navbar";
-import Analyse from "./pages/Analyse";
-
-// Video et Dashboard seront ajoutés aux prochaines étapes
+import Sidebar from "./components/sidebar";
+import Analyse from "./pages/analyse";
 import Video from "./pages/video";
 import Dashboard from "./pages/dashboard";
+import Settings from "./pages/settings";
 
 function App() {
   return (
     <BrowserRouter>
-      <Navbar />
-      <div style={{ padding: "0 1rem" }}>
-        <Routes>
-          <Route path="/" element={<Analyse />} />
-          {<Route path="/video" element={<Video />} /> }
-          {<Route path="/dashboard" element={<Dashboard />} /> }
-        </Routes>
+      <div className="app-shell">
+        <Sidebar />
+        <main className="main-content">
+          <Routes>
+            <Route path="/" element={<Analyse />} />
+            <Route path="/video" element={<Video />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/settings" element={<Settings />} />
+          </Routes>
+        </main>
       </div>
     </BrowserRouter>
   );

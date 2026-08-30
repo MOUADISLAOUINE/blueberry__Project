@@ -18,7 +18,7 @@ from src.decision.decision_engine import decide_fruit_status
 from src.utils.visualization import draw_annotated_image
 from src.tracking.tracker import process_video
 from src.database.db import (
-    save_analysis_results, create_task, update_task_status, get_task,
+    save_analysis_results, create_task, update_task_status, get_task, get_settings,
 )
 
 router = APIRouter()
@@ -60,6 +60,8 @@ def analyze_image(file: UploadFile = File(...)):
         fruit_decisions = []  # pour l'image annotée
         fruit_records = []    # pour la base de données
 
+        settings = get_settings()
+
         for fruit in fused:
             maturity_cls_id = int(seg_result.boxes.cls[fruit["fruit_index"]])
             maturity_class = _seg_model.names[maturity_cls_id]
@@ -68,6 +70,9 @@ def analyze_image(file: UploadFile = File(...)):
                 maturity_class=maturity_class,
                 caliber_mm=None,
                 has_defect=fruit["has_defect"],
+                acceptable_maturity=settings["acceptable_maturity"],
+                min_caliber_mm=settings["min_caliber_mm"],
+                max_caliber_mm=settings["max_caliber_mm"],
             )
 
             fruit_decisions.append({
@@ -115,6 +120,8 @@ def _run_video_analysis_task(task_id: int, video_path: str):
     try:
         update_task_status(task_id, status="processing")
 
+        settings = get_settings()
+
         results, _ = process_video(
             video_path=video_path,
             seg_model=_seg_model,
@@ -122,6 +129,9 @@ def _run_video_analysis_task(task_id: int, video_path: str):
             output_video_path=tmp_output_path,
             defect_class_name="defect",
             iou_threshold=0.5,
+            acceptable_maturity=settings["acceptable_maturity"],
+            min_caliber_mm=settings["min_caliber_mm"],
+            max_caliber_mm=settings["max_caliber_mm"],
         )
 
         fruit_records = [

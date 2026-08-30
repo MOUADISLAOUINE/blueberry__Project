@@ -1,0 +1,302 @@
+/* Système de design de l'application.
+   À placer dans frontend/src/theme.css, et importer dans main.jsx (avant App.jsx) :
+   import "./theme.css";
+*/
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --ink: #211A2E;
+  --ink-soft: #362A4D;
+  --bloom: #6E5DA8;
+  --bloom-light: #A99BD1;
+  --bg: #F5F4FA;
+  --surface: #FFFFFF;
+  --border: #E5E2EF;
+  --text: #241B2F;
+  --text-muted: #766F87;
+
+  --accepted: #2F9E44;
+  --accepted-bg: #E9F8EC;
+  --rejected: #E03131;
+  --rejected-bg: #FDECEC;
+  --incomplete: #F08C00;
+  --incomplete-bg: #FEF3E2;
+
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 1px 3px rgba(33, 26, 46, 0.06), 0 8px 24px rgba(33, 26, 46, 0.05);
+
+  --font-display: "Space Grotesk", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--ink);
+  margin: 0 0 0.5rem 0;
+}
+
+/* --- Layout général : sidebar + contenu --- */
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.main-content {
+  flex: 1;
+  padding: 2rem 2.5rem;
+  max-width: 1200px;
+}
+
+/* --- Sidebar --- */
+
+.sidebar {
+  width: 240px;
+  background: var(--ink);
+  color: #fff;
+  padding: 1.5rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.sidebar-logo {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  padding: 0.5rem 0.75rem 1.5rem 0.75rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--radius-sm);
+  color: #C7C1DA;
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-link:hover {
+  background: var(--ink-soft);
+  color: #fff;
+}
+
+.sidebar-link.active {
+  background: var(--bloom);
+  color: #fff;
+}
+
+/* --- Cartes --- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.25rem 1.5rem;
+}
+
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  min-width: 150px;
+}
+
+.stat-card .stat-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.stat-card .stat-value {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* --- Boutons --- */
+
+.btn {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: var(--radius-sm);
+  border: none;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn:not(:disabled):hover {
+  opacity: 0.9;
+}
+
+.btn:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: var(--bloom);
+  color: #fff;
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+/* --- Badges de statut (signature de l'app : pastille pleine "baie") --- */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.status-badge::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-badge.status-accepte {
+  background: var(--accepted-bg);
+  color: var(--accepted);
+}
+
+.status-badge.status-rejete {
+  background: var(--rejected-bg);
+  color: var(--rejected);
+}
+
+.status-badge.status-incomplet {
+  background: var(--incomplete-bg);
+  color: var(--incomplete);
+}
+
+/* --- Champs de formulaire --- */
+
+input[type="text"],
+input[type="date"] {
+  font-family: var(--font-body);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* --- Zone d'upload (drag & drop) --- */
+
+.dropzone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.dropzone:hover {
+  border-color: var(--bloom-light);
+  background: #FBFAFE;
+}
+
+.dropzone-active {
+  border-color: var(--bloom);
+  background: #F1EEFB;
+}
+
+.dropzone-icon {
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.dropzone-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+}
+
+.dropzone-filename {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--bloom);
+  margin-bottom: 0.25rem;
+  word-break: break-all;
+}
+
+.dropzone-hint {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* --- Détails dépliables (fruits) --- */
+
+details.fruit-detail {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.5rem;
+  background: var(--surface);
+}
+
+details.fruit-detail summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-family: var(--font-display);
+}
+
+details.fruit-detail[data-status="Accepté"] {
+  border-left: 4px solid var(--accepted);
+}
+
+details.fruit-detail[data-status="Rejeté"] {
+  border-left: 4px solid var(--rejected);
+}
+
+details.fruit-detail[data-status="Détection incomplète"] {
+  border-left: 4px solid var(--incomplete);
+}

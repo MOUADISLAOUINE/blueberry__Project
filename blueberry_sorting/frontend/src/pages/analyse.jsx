@@ -3,17 +3,12 @@
 
 import { useState } from "react";
 import { analyzeImage, getStaticUrl } from "../api";
+import FileDropzone from "../components/FileDropzone";
 
-const STATUS_COLORS = {
-  "Accepté": "#00C800",
-  "Rejeté": "#FF0000",
-  "Détection incomplète": "#FFA500",
-};
-
-const STATUS_ICONS = {
-  "Accepté": "✅",
-  "Rejeté": "❌",
-  "Détection incomplète": "⚠️",
+const STATUS_CLASS = {
+  "Accepté": "status-accepte",
+  "Rejeté": "status-rejete",
+  "Détection incomplète": "status-incomplet",
 };
 
 export default function Analyse() {
@@ -21,12 +16,6 @@ export default function Analyse() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
-
-  const handleFileChange = (e) => {
-    setFile(e.target.files[0]);
-    setResult(null);
-    setError(null);
-  };
 
   const handleAnalyze = async () => {
     if (!file) return;
@@ -51,51 +40,65 @@ export default function Analyse() {
     : null;
 
   return (
-    <div style={{ maxWidth: "900px", margin: "0 auto" }}>
-      <h1>🔍 Analyse d'une photo</h1>
+    <div>
+      <h1>Analyse d'une photo</h1>
+      <p style={{ color: "var(--text-muted)", marginTop: 0, marginBottom: "1.5rem" }}>
+        Upload une photo de myrtilles pour lancer le tri automatique.
+      </p>
 
-      <input type="file" accept="image/*" onChange={handleFileChange} />
-      <button
-        onClick={handleAnalyze}
-        disabled={!file || loading}
-        style={{ marginLeft: "1rem", padding: "0.5rem 1rem" }}
-      >
-        {loading ? "Analyse en cours..." : "Analyser"}
-      </button>
+      <div className="card" style={{ marginBottom: "1.5rem" }}>
+        <FileDropzone
+          accept="image/*"
+          file={file}
+          onFileSelect={(f) => { setFile(f); setResult(null); setError(null); }}
+          icon="🫐"
+          hint="JPG ou PNG — ou clique pour parcourir"
+        />
+        <button
+          className="btn btn-primary"
+          onClick={handleAnalyze}
+          disabled={!file || loading}
+          style={{ marginTop: "1rem" }}
+        >
+          {loading ? "Analyse en cours..." : "Analyser"}
+        </button>
+      </div>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {error && <p style={{ color: "var(--rejected)" }}>{error}</p>}
 
       {result && (
-        <div style={{ marginTop: "2rem" }}>
+        <div>
           <h2>Résultat — session #{result.session_id}</h2>
 
           {result.image_url && (
             <img
               src={getStaticUrl(result.image_url)}
               alt="Résultat annoté"
-              style={{ maxWidth: "100%", borderRadius: "8px", marginBottom: "1.5rem" }}
+              style={{ maxWidth: "100%", borderRadius: "var(--radius)", marginBottom: "1.5rem", boxShadow: "var(--shadow)" }}
             />
           )}
 
-          <div style={{ display: "flex", gap: "2rem", marginBottom: "1.5rem" }}>
-            <div>✅ Acceptés : <strong>{summary.accepted}</strong></div>
-            <div>❌ Rejetés : <strong>{summary.rejected}</strong></div>
-            <div>⚠️ Incomplet : <strong>{summary.incomplete}</strong></div>
+          <div style={{ display: "flex", gap: "1rem", marginBottom: "1.5rem", flexWrap: "wrap" }}>
+            <div className="stat-card">
+              <div className="stat-label">Acceptés</div>
+              <div className="stat-value" style={{ color: "var(--accepted)" }}>{summary.accepted}</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-label">Rejetés</div>
+              <div className="stat-value" style={{ color: "var(--rejected)" }}>{summary.rejected}</div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-label">Détection incomplète</div>
+              <div className="stat-value" style={{ color: "var(--incomplete)" }}>{summary.incomplete}</div>
+            </div>
           </div>
 
           <h3>Détail par fruit</h3>
           {result.fruits.map((fruit) => (
-            <details
-              key={fruit.fruit_index}
-              style={{
-                border: `2px solid ${STATUS_COLORS[fruit.status]}`,
-                borderRadius: "8px",
-                padding: "0.75rem",
-                marginBottom: "0.5rem",
-              }}
-            >
-              <summary style={{ cursor: "pointer", fontWeight: "bold" }}>
-                {STATUS_ICONS[fruit.status]} Fruit {fruit.fruit_index} — {fruit.status}
+            <details key={fruit.fruit_index} className="fruit-detail" data-status={fruit.status}>
+              <summary>
+                Fruit {fruit.fruit_index}{" "}
+                <span className={`status-badge ${STATUS_CLASS[fruit.status]}`}>{fruit.status}</span>
               </summary>
               <p>Maturité : {fruit.maturity_class}</p>
               <p>Statut défaut : {String(fruit.has_defect)}</p>
