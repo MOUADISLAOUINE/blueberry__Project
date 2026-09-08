@@ -1,7 +1,7 @@
 """
 Endpoints pour récupérer les statistiques du dashboard et exporter les données.
 
-À placer dans backend/routers/dashboard.py
+
 """
 
 import csv

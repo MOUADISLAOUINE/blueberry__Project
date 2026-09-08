@@ -1,9 +1,3 @@
-"""
-Endpoints d'analyse : image (synchrone) et vidéo (asynchrone via BackgroundTasks).
-Génère aussi les fichiers annotés (image/vidéo) servis en fichiers statiques.
-
-À placer dans backend/routers/analyze.py
-"""
 
 import tempfile
 import os

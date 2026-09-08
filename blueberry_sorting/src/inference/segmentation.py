@@ -1,7 +1,3 @@
-"""
-Module d'inférence pour le modèle 1 : segmentation d'instances (maturité).
-À placer dans src/inference/segmentation.py
-"""
 
 from ultralytics import YOLO
 

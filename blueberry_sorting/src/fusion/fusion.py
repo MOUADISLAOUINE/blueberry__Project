@@ -1,11 +1,3 @@
-"""
-Module de fusion : associe chaque fruit détecté par le modèle de maturité
-(segmentation) à sa classification saine/défectueuse détectée par le
-modèle de défauts (détection), en comparant leurs boîtes englobantes par IoU.
-
-À placer dans src/fusion/fusion.py
-"""
-
 
 def compute_iou(box1, box2):
     """

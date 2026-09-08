@@ -1,8 +1,3 @@
-"""
-Page Dashboard : statistiques et tendances sur l'ensemble des analyses.
-
-À placer dans pages/2_Dashboard.py
-"""
 
 import streamlit as st
 import pandas as pd

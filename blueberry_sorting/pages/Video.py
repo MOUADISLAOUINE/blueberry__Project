@@ -1,9 +1,3 @@
-"""
-Page d'analyse vidéo : upload d'une vidéo, tracking des fruits,
-décision finale par fruit unique, enregistrement en base.
-
-À placer dans pages/3_Video.py
-"""
 
 import streamlit as st
 import tempfile

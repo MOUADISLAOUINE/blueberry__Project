@@ -1,11 +1,3 @@
-"""
-Module de tracking pour vidéo : suit chaque fruit d'une frame à l'autre
-grâce à un ID stable (tracker ByteTrack intégré à Ultralytics), fusionne
-avec le modèle de défauts à chaque frame, et calcule une décision finale
-par fruit unique une fois toute la vidéo traitée.
-
-À placer dans src/tracking/tracker.py
-"""
 
 import cv2
 from src.fusion.fusion import compute_iou

@@ -1,7 +1,6 @@
 """
 Endpoints pour lire et modifier les seuils de décision (maturité, calibre).
 
-À placer dans backend/routers/settings.py
 """
 
 from fastapi import APIRouter

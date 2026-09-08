@@ -1,7 +1,3 @@
-"""
-Module d'inférence pour le modèle 2 : détection d'objets (défauts).
-À placer dans src/inference/detection.py
-"""
 
 from ultralytics import YOLO
 

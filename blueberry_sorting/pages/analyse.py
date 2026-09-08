@@ -1,9 +1,3 @@
-"""
-Page d'analyse : upload d'une image, exécution du pipeline complet,
-affichage de l'image annotée et détail par fruit.
-
-À placer dans pages/1_Analyse.py
-"""
 
 import streamlit as st
 import tempfile

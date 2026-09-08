@@ -1,9 +1,9 @@
 """
 Point d'entrée de l'API FastAPI.
 
-À placer dans backend/main.py
-Lancer avec : uvicorn backend.main:app --reload
-(à exécuter depuis la racine du projet blueberry_sorting/)
+Lancer avec : cd blueberry_sorting 
+puis :       uvicorn backend.main:app --reload
+faire attention a serveur SQL
 """
 
 import os
